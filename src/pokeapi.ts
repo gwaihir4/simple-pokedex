@@ -1,0 +1,67 @@
+export class PokeAPI {
+  private static readonly baseURL = "https://pokeapi.co/api/v2";
+
+  constructor() {}
+
+  async fetchLocations(pageURL?: string): Promise<ShallowLocations> {
+    let locationAreasUrl =`${PokeAPI.baseURL}/location-area`
+    if(pageURL){
+        locationAreasUrl = pageURL;
+    } 
+    const response = await fetch(locationAreasUrl,{
+        method: "GET",
+    })
+    if(!response.ok){
+        throw new Error (`Failed to fetch locations ${response.status}, ${response.statusText}`);
+    }
+    const locations = await response.json() as ShallowLocations;
+    return locations;
+  }
+
+  async fetchLocation(locationName: string): Promise<Location> {
+    const locationURL = `${PokeAPI.baseURL}/location-area/${locationName}`
+    const response = await fetch(locationURL,{
+        method:"GET",
+    })
+    if(!response.ok){
+        throw new Error (`Failed to fetch location data ${response.status}, ${response.statusText}`);
+    }
+    const location = await response.json() as Location;
+    return location
+  }
+}
+
+export type ShallowLocations = {
+    count: number;
+    next: string | null;
+    previous: string | null;
+    results: {
+        name: string;
+        url: string;
+    }[];
+};
+
+export type Location = {
+    id: number;
+    name: string;
+    game_index: number;
+    location: {
+        name:string;
+        url: string;
+    }
+    names: {
+        name:string;
+        language:{
+            name:string;
+            url: string;
+        }
+    }[];
+    pokemon_encounters?: {
+        pokemon:{
+            name:string;
+            url: string;
+
+        };
+        version_details: any[];
+    }[];
+};
