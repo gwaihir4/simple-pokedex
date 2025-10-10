@@ -5,9 +5,10 @@ export function startREPL():void{
         state.rl.prompt();
         state.rl.on('line',async (input:string) =>{
             let command = cleanInput(input)[0];
+            let args = cleanInput(input).slice(1)
             if(state.commands[command]){
               try{
-                state.commands[command].callback(state);
+                state.commands[command].callback(state,...args);
                 state.rl.prompt();
               }catch (e){
                 throw new Error(`Error at command execution ${e}`);
