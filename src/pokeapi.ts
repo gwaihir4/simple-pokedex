@@ -49,6 +49,27 @@ export class PokeAPI {
     this.#cache.add<Location>(locationURL, location);
     return location
   }
+  
+  async fetchPokemon(pokemonName: string): Promise<Pokemon>{
+    const pokemonURL = `${PokeAPI.baseURL}/pokemon/${pokemonName}`
+    if(pokemonName === undefined){
+        throw new Error ("Need Pokemon name for fetching.")
+    }
+    const cached = this.#cache.get<Pokemon>(pokemonName);
+    if(cached !== undefined){
+        return cached;
+    }
+
+    const response = await fetch(pokemonURL,{
+        method: "GET",
+    })
+    if(!response.ok){
+        throw new Error ("Failed to fetch pokemon data by name.");
+    }
+    const pokemon = await response.json();
+    this.#cache.add<Pokemon>(pokemonName,pokemon);
+    return pokemon;
+  }
 
   stop() {
     // cleanup
@@ -91,3 +112,22 @@ export type Location = {
         version_details: any[];
     }[];
 };
+
+export type Pokemon = {
+    id: number;
+    name: string;
+    base_experience: number;
+    height: number;
+    weight: number;
+    stats: {
+        stat: {
+            name: string;
+        };
+        base_stat: number;
+    }[];
+    types: {
+        type: {
+            name:string;
+        };
+    }[]
+}

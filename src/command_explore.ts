@@ -10,8 +10,11 @@ export async function commandExplore(state:State,...location:string[]){
         state.rl.prompt();
         throw new Error ("Unable to fetch pokemons !");
     }
+    console.log(`Exploring ${location[0]}...`);
+    console.log("Found Pokemon:");
     for(let encounter of pokemons){
-        console.log(encounter.pokemon.name)
-        state.rl.prompt()
+        console.log(`- ${encounter.pokemon.name}`)
+        
     }
+    state.rl.prompt()
 }

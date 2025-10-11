@@ -3,14 +3,18 @@ import { commandExit } from './command_exit.js';
 import { commandHelp } from './command_help.js';
 import { commandMap, commandMapb } from "./command_map.js";
 import { commandExplore } from "./command_explore.js";
-import { PokeAPI } from "./pokeapi.js";
+import { PokeAPI, Pokemon } from "./pokeapi.js";
+import { commandCatch } from "./command_catch.js";
+import { commandInspect } from "./command_inspect.js";
+import { commandPokedex } from "./command_pokedex.js";
 
 export type State = {
     rl: Interface;
-    commands: Record<string,CLICommand>;
+    commands: Record<string, CLICommand>;
     pokeAPI: PokeAPI;
     nextLocationsURL?: string | null;
-    prevLocationsURL?: string | null; 
+    prevLocationsURL?: string | null;
+    pokeDex: Record<string, Pokemon>;
 }
 
 export type CLICommand = {
@@ -20,7 +24,7 @@ export type CLICommand = {
 };
 
 export function initState(): State{
-    const rl = createInterface({input: process.stdin, output: process.stdout, prompt: "Pokedex >"});
+    const rl = createInterface({input: process.stdin, output: process.stdout, prompt: "Pokedex> "});
     const commands: Record<string, CLICommand> = {
             exit: {
               name: "exit",
@@ -46,10 +50,26 @@ export function initState(): State{
                 name: "explore",
                 description: "Displays the location-area endpoints pokemons list",
                 callback: commandExplore,
+            },
+            catch:{
+                name: "catch",
+                description: "Throws pokeball to a pokemon (catch pikachu)",
+                callback: commandCatch,
+            },
+            inspect:{
+                name:"inspect",
+                description: "Displays the pokemon information",
+                callback: commandInspect,
+            },
+            pokedex:{
+                name: "pokedex",
+                description: "Displays the pokemons in your pokedex",
+                callback: commandPokedex,
             }
     }
+    const pokeDex : Record<string, Pokemon> = {}
     const pokeAPI = new PokeAPI();
     const nextLocationsURL = null;
     const prevLocationsURL = null;
-    return {rl, commands, pokeAPI, nextLocationsURL, prevLocationsURL}
+    return {rl, commands, pokeAPI, nextLocationsURL, prevLocationsURL, pokeDex}
 }
